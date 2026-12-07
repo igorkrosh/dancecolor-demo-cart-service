@@ -10,11 +10,13 @@
   - `/api/*` — `backend:${API_PORT}`, префикс `/api` снимается
     (`handle_path`), поэтому `/api/healthz` доходит до backend как `/healthz`;
   - `/` — `frontend:${FRONTEND_PORT}`.
-- `docker-compose.yml` (корень) — сервисы `caddy` и `frontend`; `backend`
-  добавит его задача.
+- `docker-compose.yml` (корень) — сервисы `caddy`, `frontend` и `backend`.
 - `frontend` — образ из `frontend/Dockerfile`, Nuxt на внутреннем
   `${FRONTEND_PORT}` (3000), healthcheck через `wget`; наружу порт не
   публикуется.
+- `backend` — образ из `backend/Dockerfile`, PHP 8.2 и встроенный сервер на
+  внутреннем `${API_PORT}` (8080), healthcheck через `wget` на `/healthz`;
+  наружу порт не публикуется. Переменные — `APP_ENV`, `SESSION_SECURE`.
 - Имена — `${APP_NAME}-<service>` (`APP_NAME` из env, по умолчанию
   `dancecolor`): проект compose, сеть и контейнеры не зависят от имени каталога.
 - Образ — `caddy:2.11.9-alpine` (версия зафиксирована), запуск под
