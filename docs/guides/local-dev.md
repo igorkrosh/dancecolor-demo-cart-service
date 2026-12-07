@@ -1,7 +1,7 @@
 # Локальный запуск
 
-> Статус: каркас. Docker-конфиги и код появятся в следующих задачах; ниже —
-> целевой сценарий.
+> Статус: готов Caddy (`infrastructure/`). Backend, frontend и их Dockerfile'ы —
+> следующие задачи; до их появления `/api` и `/` отвечают 502.
 
 ## Требования
 - Docker и Docker Compose.
@@ -23,7 +23,8 @@ docker compose up --build
 curl http://localhost:8080/healthz
 curl http://localhost:8080/api/healthz
 ```
-Оба ответа — `{"status":"ok"}`.
+Оба ответа — `{"status":"ok"}` (второй — после появления backend; до этого 502).
+Пока готов только Caddy, его можно поднять отдельно: `docker compose up -d caddy`.
 
 ## Вход
 Демо-покупатель задаётся в `backend/data/customers.json`.

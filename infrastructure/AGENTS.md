@@ -5,13 +5,18 @@
 Базы данных нет; данные — JSON в `backend/data/`.
 
 ## Структура
-- `caddy/Caddyfile` — маршрутизация:
-  - `/healthz` — живость самого Caddy;
-  - `/api/healthz` — рерайт на `/healthz` backend;
-  - `/api/*` — `backend:${API_PORT}`;
+- `caddy/Caddyfile` — маршрутизация; монтируется в контейнер read-only:
+  - `/healthz` — живость самого Caddy, JSON `{"status":"ok"}`;
+  - `/api/*` — `backend:${API_PORT}`, префикс `/api` снимается
+    (`handle_path`), поэтому `/api/healthz` доходит до backend как `/healthz`;
   - `/` — `frontend:${FRONTEND_PORT}`.
-- `caddy/entrypoint.sh` — подготовка переменных Caddy (если понадобится).
-- `docker-compose.yml` (корень) — сервисы `caddy`, `backend`, `frontend`.
+- `docker-compose.yml` (корень) — пока только сервис `caddy`; `backend` и
+  `frontend` добавят их задачи.
+- Имена — `${APP_NAME}-<service>` (`APP_NAME` из env, по умолчанию
+  `dancecolor`): проект compose, сеть и контейнеры не зависят от имени каталога.
+- Образ — `caddy:2.11.9-alpine` (версия зафиксирована), запуск под
+  непривилегированным `65532:65532`; healthcheck — `curl` на `/healthz`.
+- `entrypoint.sh` не нужен: переменные Caddy берёт из env compose.
 
 ## Порты
 - `WEB_PORT` — наружу, Caddy (по умолчанию 8080).

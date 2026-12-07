@@ -17,7 +17,7 @@
 - `docs/` — архитектура, правила, ADR, OpenAPI.
 
 ## Быстрый старт
-> Статус: каркас. Команды заработают после задач backend/frontend/Docker.
+> Статус: готов Caddy; backend, frontend и их Dockerfile'ы — следующие задачи.
 
 ```bash
 cp .env.example .env

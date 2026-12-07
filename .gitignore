@@ -1,0 +1,6 @@
+.env
+
+# Зависимости и артефакты сборки.
+vendor/
+node_modules/
+backend/runtime/
