@@ -4,3 +4,6 @@
 vendor/
 node_modules/
 backend/runtime/
+frontend/.nuxt/
+frontend/.output/
+frontend/coverage/
