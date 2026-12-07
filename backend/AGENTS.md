@@ -31,6 +31,7 @@ backend/
 ├── src/
 │   ├── shared/
 │   │   ├── clock/            # Clock-порт, Europe/Moscow
+│   │   ├── json/             # строгий разбор JSON-данных
 │   │   ├── money/            # целые рубли, округление
 │   │   └── http/             # JSON-ответы, ошибки, health, порт Authenticator
 │   ├── customer/             # ур. 0: покупатель, пароль, сессия
@@ -40,12 +41,13 @@ backend/
 │   ├── payment/              # ур. 1: разделение на два платежа
 │   └── cart/                 # ур. 2: оркестратор, DTO, валидация, HTTP
 ├── data/
-│   ├── catalog.json          # каталог и правила магазина
+│   ├── catalog.json          # каталог, промокоды и правила магазина
 │   └── customers.json        # демо-покупатели (password_hash)
 ├── tests/
 │   ├── Unit/
-│   └── Integration/
-├── composer.json  phpunit.xml.dist  phpstan.neon  .php-cs-fixer.dist.php
+│   ├── Integration/
+│   └── Support/              # фикстуры и подделки для тестов
+├── composer.json  phpunit.xml.dist  phpstan.neon  phpstan-bootstrap.php  .php-cs-fixer.dist.php
 ├── Dockerfile  .dockerignore
 └── AGENTS.md
 ```
@@ -76,6 +78,8 @@ backend/
 - Покупатель в `cart` берётся только из сессии; тело запроса его не задаёт.
 - Гость без сессии — не зарегистрирован, 5% не получает.
 - «Зарегистрирован» = аутентифицирован; отдельного флага нет.
+- Сессии файловые в `runtime/sessions`; каталог создаётся при старте.
+- CSRF для JSON-API выключен (ADR-0006).
 - Подробности — ADR-0006.
 
 ## Деньги и время
@@ -86,10 +90,28 @@ backend/
 - «Сейчас» берётся из `shared/clock`, в тестах — фиксированные часы.
 
 ## API
-- REST/JSON, прикладные маршруты — под `/api`.
-- `GET /healthz` — платформенный healthcheck (наружу через Caddy — `/api/healthz`).
+- REST/JSON. Caddy снимает префикс `/api`, внутри backend пути без него:
+
+  | Метод | Путь внутри | Назначение |
+  |---|---|---|
+  | `GET` | `/healthz` | healthcheck |
+  | `POST` | `/auth/login` | вход |
+  | `POST` | `/auth/logout` | выход |
+  | `GET` | `/auth/me` | текущий покупатель |
+  | `GET` | `/catalog` | каталог и правила магазина |
+  | `POST` | `/cart/calculate` | расчёт корзины |
+
+- Наружу — те же пути с `/api` (`/api/cart/calculate`).
 - Ошибки — JSON `{"error":{"code","message","details?"}}`.
 - Контракт — `docs/api/openapi.yaml`; меняешь API — обновляй спеку.
+
+## Окружение и Docker
+- Переменные: `APP_ENV` (dev/prod), `SESSION_SECURE`, путь к JSON — в `params.php`.
+- Образ — multi-stage: `composer:2` ставит зависимости, `php:8.2-cli-alpine`
+  запускает встроенный сервер под непривилегированным пользователем.
+- `composer.json` фиксирует `config.platform.php = 8.2`, чтобы lock-файл
+  не подтянул пакеты, требующие PHP новее целевой версии.
+- Внутренний порт — `API_PORT` (по умолчанию 8080); наружу не публикуется.
 
 ## Конвенции
 - `declare(strict_types=1);` в PHP-файлах.

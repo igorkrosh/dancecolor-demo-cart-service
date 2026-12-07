@@ -1,0 +1,169 @@
+{
+    "registered_discount_percent": 5,
+    "products": [
+        {
+            "id": "p1",
+            "name": "Протеин Whey 900 г",
+            "description": "Сывороточный протеин, вкус ваниль",
+            "price": 3200,
+            "category_ids": ["protein"],
+            "legal_entity_id": "sport"
+        },
+        {
+            "id": "p2",
+            "name": "Гейнер Mass 1 кг",
+            "description": "Углеводно-белковая смесь, вкус шоколад",
+            "price": 2800,
+            "category_ids": ["gainers"],
+            "legal_entity_id": "sport"
+        },
+        {
+            "id": "p3",
+            "name": "Креатин моногидрат 300 г",
+            "description": "Порошок без вкуса, 60 порций",
+            "price": 1200,
+            "category_ids": ["supplements"],
+            "legal_entity_id": "sport"
+        },
+        {
+            "id": "p4",
+            "name": "Шейкер 700 мл",
+            "description": "Пластик без BPA, мерная шкала",
+            "price": 700,
+            "category_ids": ["accessories"],
+            "legal_entity_id": "merch"
+        },
+        {
+            "id": "p5",
+            "name": "Футболка Dancecolor",
+            "description": "Хлопок 100%, свободный крой",
+            "price": 2500,
+            "category_ids": ["merch"],
+            "legal_entity_id": "merch"
+        },
+        {
+            "id": "p6",
+            "name": "Худи Dancecolor",
+            "description": "Плотный футер, унисекс",
+            "price": 5200,
+            "category_ids": ["merch", "archive"],
+            "legal_entity_id": "merch"
+        },
+        {
+            "id": "p7",
+            "name": "Бутылка для воды 1 л",
+            "description": "Подарок за заказ от 7 000 ₽",
+            "price": 0,
+            "category_ids": ["gifts"],
+            "legal_entity_id": "merch"
+        }
+    ],
+    "categories": [
+        {
+            "id": "nutrition",
+            "name": "Питание",
+            "parent_id": null,
+            "hidden": false
+        },
+        {
+            "id": "protein",
+            "name": "Протеин",
+            "parent_id": "nutrition",
+            "hidden": false
+        },
+        {
+            "id": "gainers",
+            "name": "Гейнеры",
+            "parent_id": "nutrition",
+            "hidden": false
+        },
+        {
+            "id": "supplements",
+            "name": "Добавки",
+            "parent_id": "nutrition",
+            "hidden": false
+        },
+        {
+            "id": "accessories",
+            "name": "Аксессуары",
+            "parent_id": null,
+            "hidden": false
+        },
+        {
+            "id": "merch",
+            "name": "Мерч",
+            "parent_id": null,
+            "hidden": false
+        },
+        {
+            "id": "gifts",
+            "name": "Подарки",
+            "parent_id": null,
+            "hidden": true
+        },
+        {
+            "id": "archive",
+            "name": "Архив",
+            "parent_id": null,
+            "hidden": true
+        }
+    ],
+    "promotions": [
+        {
+            "id": "promo-nutrition",
+            "category_id": "nutrition",
+            "percent": 10,
+            "starts_at": "2026-01-01",
+            "ends_at": "2027-12-31"
+        },
+        {
+            "id": "promo-archive",
+            "category_id": "archive",
+            "percent": 50,
+            "starts_at": "2026-01-01",
+            "ends_at": "2027-12-31"
+        }
+    ],
+    "promo_codes": [
+        {
+            "code": "SPORT10",
+            "percent": 10,
+            "starts_at": "2026-01-01",
+            "ends_at": "2027-12-31",
+            "min_amount": 5000
+        },
+        {
+            "code": "WELCOME5",
+            "percent": 5,
+            "starts_at": "2026-01-01",
+            "ends_at": "2027-12-31",
+            "min_amount": null
+        },
+        {
+            "code": "OLD20",
+            "percent": 20,
+            "starts_at": "2025-01-01",
+            "ends_at": "2025-12-31",
+            "min_amount": null
+        }
+    ],
+    "legal_entities": [
+        {
+            "id": "sport",
+            "name": "ООО «СпортПит»"
+        },
+        {
+            "id": "merch",
+            "name": "ООО «Мерч»"
+        }
+    ],
+    "delivery": {
+        "standard_price": 390,
+        "express_price": 590,
+        "free_from": 5000
+    },
+    "gift": {
+        "threshold": 7000,
+        "product_id": "p7"
+    }
+}

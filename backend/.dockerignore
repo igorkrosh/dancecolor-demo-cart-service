@@ -1,0 +1,7 @@
+vendor/
+runtime/
+.phpunit.cache/
+.git/
+.gitignore
+Dockerfile
+.dockerignore
