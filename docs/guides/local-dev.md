@@ -1,7 +1,8 @@
 # Локальный запуск
 
-> Статус: готов Caddy (`infrastructure/`). Backend, frontend и их Dockerfile'ы —
-> следующие задачи; до их появления `/api` и `/` отвечают 502.
+> Статус: готовы Caddy и вёрстка frontend. Backend — следующая задача; пока
+> `/` открывается, а `/api` отвечает 502. Экраны корзины и входа работают на
+> демо-данных, без запросов к API.
 
 ## Требования
 - Docker и Docker Compose.
@@ -24,7 +25,15 @@ curl http://localhost:8080/healthz
 curl http://localhost:8080/api/healthz
 ```
 Оба ответа — `{"status":"ok"}` (второй — после появления backend; до этого 502).
-Пока готов только Caddy, его можно поднять отдельно: `docker compose up -d caddy`.
+Можно поднять только Caddy и frontend: `docker compose up --build frontend caddy`.
+
+## Frontend без Docker
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Nuxt откроется на `http://localhost:3000`. Запросы к `/api` пока не используются.
 
 ## Вход
 Демо-покупатель задаётся в `backend/data/customers.json`.

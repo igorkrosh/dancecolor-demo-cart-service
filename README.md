@@ -6,7 +6,7 @@
 
 ## Стек
 - Бэкенд: PHP 8.2 + Yii2, REST/JSON.
-- Фронтенд: Nuxt 4 (Vue 3, TypeScript), SPA.
+- Фронтенд: Nuxt 4 (Vue 3, TypeScript), Tailwind CSS, shadcn-vue, SPA.
 - Окружение: Docker Compose + Caddy.
 - Документация: `docs/`, контракт — `docs/api/openapi.yaml`.
 
@@ -17,7 +17,8 @@
 - `docs/` — архитектура, правила, ADR, OpenAPI.
 
 ## Быстрый старт
-> Статус: готов Caddy; backend, frontend и их Dockerfile'ы — следующие задачи.
+> Статус: готовы Caddy и вёрстка frontend на демо-данных. Backend — следующая
+> задача; `/api` пока отвечает 502.
 
 ```bash
 cp .env.example .env

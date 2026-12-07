@@ -18,7 +18,7 @@
 |---|---|---|
 | `caddy` | reverse proxy; `/api` → backend, `/` → frontend | Caddy |
 | `backend` | REST API | PHP 8.2, Yii2 |
-| `frontend` | страница корзины и входа | Nuxt 4, Vue 3, TypeScript |
+| `frontend` | страница корзины и входа | Nuxt 4, Vue 3, TypeScript, Tailwind CSS, shadcn-vue |
 
 Наружу смотрит только Caddy. БД нет.
 
@@ -46,12 +46,16 @@ Feature-first (ADR-0003). Уровни:
 между фичами — через публичный контракт. Сборка — в `config/web.php`.
 
 ## Фронтенд: фичи и shared
-SPA (ADR-0007). Слои:
+SPA (ADR-0007), UI — shadcn-vue и Tailwind CSS 4 (ADR-0008). Слои:
 `app/pages` → `app/layouts` → `app/features` → `app/shared`.
 - `pages/` — проводка: `index` (корзина), `login`.
 - `features/auth` — форма входа, `me`, выход.
 - `features/cart` — каталог, строки, промокод, доставка, результат.
-- `shared/` — API-клиент, UI, форматирование.
+- `shared/` — UI-компоненты shadcn-vue (`shared/ui`), API-клиент,
+  форматирование.
+
+Сейчас свёрстаны экраны на демо-данных; API-клиент, авторизация и расчёт —
+следующий шаг.
 
 ## Аутентификация
 - Предзаданные покупатели в `backend/data/customers.json`, пароли — `password_hash`.
@@ -97,3 +101,4 @@ SPA (ADR-0007). Слои:
 - ADR-0005: деньги, время, округление.
 - ADR-0006: аутентификация покупателя.
 - ADR-0007: feature-first фронтенда.
+- ADR-0008: shadcn-vue и Tailwind CSS.
