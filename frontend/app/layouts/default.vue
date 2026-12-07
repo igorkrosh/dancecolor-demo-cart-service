@@ -1,5 +1,21 @@
 <script setup lang="ts">
-import { Dumbbell, LogIn, ShoppingCart } from '@lucide/vue'
+import { Dumbbell, LogIn, LogOut, ShoppingCart } from '@lucide/vue'
+import { onMounted } from 'vue'
+import { useAuth } from '~/features/auth'
+
+const { customer, loading, load, signOut } = useAuth()
+
+onMounted(() => {
+  void load()
+})
+
+async function handleLogout(): Promise<void> {
+  try {
+    await signOut()
+  } catch {
+    // Сессия остаётся; при следующем действии состояние перечитается.
+  }
+}
 </script>
 
 <template>
@@ -20,7 +36,25 @@ import { Dumbbell, LogIn, ShoppingCart } from '@lucide/vue'
               <span class="hidden sm:inline">Корзина</span>
             </NuxtLink>
           </Button>
-          <Button as-child variant="outline" size="sm">
+
+          <span
+            v-if="customer"
+            class="text-muted-foreground hidden max-w-36 truncate text-sm sm:inline"
+          >
+            {{ customer.name }}
+          </span>
+
+          <Button
+            v-if="customer"
+            variant="outline"
+            size="sm"
+            :disabled="loading"
+            @click="handleLogout"
+          >
+            <LogOut />
+            <span class="hidden sm:inline">Выйти</span>
+          </Button>
+          <Button v-else as-child variant="outline" size="sm">
             <NuxtLink to="/login">
               <LogIn />
               Войти
