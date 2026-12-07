@@ -149,7 +149,7 @@ export function useCart() {
     }
 
     promoMessage.value = cart.promo.reason === 'less_profitable'
-      ? { kind: 'info', text: 'Промокод невыгоден: скидки на строки больше' }
+      ? { kind: 'info', text: 'Промокод не применён: скидки на товары выгоднее' }
       : { kind: 'info', text: `Промокод ${cart.promo.code} не применён` }
   }
 
