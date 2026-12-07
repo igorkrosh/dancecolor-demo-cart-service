@@ -1,0 +1,103 @@
+{
+  "skills": {
+    "analyze-yii2-project": {
+      "commit": "24ebf13c30d48e3c19f3e662baf7f34118e0b73d",
+      "computedHash": "4ab5b223443332a6714f15bbfefb147c7adff39f4987fa833078f153dcc91e1a",
+      "skillPath": ".claude/skills/analyze-yii2-project/SKILL.md",
+      "source": "PearlThoughts/CodeCompass",
+      "sourceType": "github"
+    },
+    "docker-build-strategies": {
+      "commit": "1d27559be79a60dc6afae3f878a2d5099884b237",
+      "computedHash": "4eebfd6f90d8493006d3a6d3acd8a9261ca2ab794826409ed5ab112919627df4",
+      "skillPath": "skills/docker-build-strategies/SKILL.md",
+      "source": "docker/skills",
+      "sourceType": "github"
+    },
+    "docker-compose-patterns": {
+      "commit": "1d27559be79a60dc6afae3f878a2d5099884b237",
+      "computedHash": "30b01258696260c56b321af1d1ca1201710df54dad5f2e25885a327e3a325971",
+      "skillPath": "skills/docker-compose-patterns/SKILL.md",
+      "source": "docker/skills",
+      "sourceType": "github"
+    },
+    "docker-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "337f3f83dd67896b17c129619dbfdbc0db3c3c54adcb2e519bd9fce90fb49478",
+      "skillPath": "skills/docker-patterns/SKILL.md",
+      "source": "affaan-m/ecc",
+      "sourceType": "github"
+    },
+    "multi-stage-dockerfile": {
+      "commit": "8d5f0a6ce22af2bf95525d1a547fc59793f5cf9e",
+      "computedHash": "c74ad7dbfdc563e9a95308b7ff812882fa79872a097a2950c4f8346c815bdab6",
+      "skillPath": "skills/multi-stage-dockerfile/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "nuxt": {
+      "commit": "c58c556bb708349857459167935fce3d01312056",
+      "computedHash": "e5a8ab37c060456a4922dcce4b0e76a08ea32f479dcaf177f9139b4720182353",
+      "skillPath": "skills/nuxt/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    },
+    "nuxt4-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "a56413b9a4824f79bca233af995ef45227ca1bbeffbff6140b96e9744c80cdc3",
+      "skillPath": "skills/nuxt4-patterns/SKILL.md",
+      "source": "affaan-m/ecc",
+      "sourceType": "github"
+    },
+    "php-best-practices": {
+      "commit": "ae1c999dcd7415d03ca42e49b068c2353ff4dc57",
+      "computedHash": "a6c717a26cca656030626a0cd3249999653f24c88af0c6e091cbe2c5fcbf6d40",
+      "skillPath": "skills/php-best-practices/SKILL.md",
+      "source": "AsyrafHussin/agent-skills",
+      "sourceType": "github"
+    },
+    "php-development": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "b5cb3b450c9267cec391d7ea7dbf213da241b58c27efb32de9474917ac73298d",
+      "skillPath": "php-development/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "php-pro": {
+      "commit": "a18b83dc75227e1900e1cdd450d5834dd6cf7e9f",
+      "computedHash": "0948b9b5dbe0dcaa2fe604a311595c650539307ab194eacfef3c76f97aa42f13",
+      "skillPath": "plugin/skills/php-pro/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "vue-best-practices": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "2b4ee45c8b9d77d99896c510ca1c0ecb56914b7bdda84dcbd872f3941d3b9f54",
+      "skillPath": "skills/vue-best-practices/SKILL.md",
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
+    },
+    "vue-pinia-best-practices": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "3f7ab354e80570361571e9dbb6d90b9495d2d214c15fca788da6b8a181cd1cff",
+      "skillPath": "skills/vue-pinia-best-practices/SKILL.md",
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
+    },
+    "vue-router-best-practices": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "6618c4b95765c4777de9d1d6500b372836c73ecc5ad0f4134ac65f71fb06513f",
+      "skillPath": "skills/vue-router-best-practices/SKILL.md",
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
+    },
+    "yii2-expert": {
+      "commit": "0f4f3164da579abeea5a03b75a2164d90029f489",
+      "computedHash": "bc29918cb00cf2ac553098ad3ceb0c7466033e4072ffeaababaecce8f10d40e0",
+      "skillPath": ".claude/skills/yii2-expert/SKILL.md",
+      "source": "app-dev-panel/app-dev-panel",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
