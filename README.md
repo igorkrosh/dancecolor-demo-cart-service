@@ -17,21 +17,27 @@
 - `docs/` — архитектура, правила, ADR, OpenAPI.
 
 ## Быстрый старт
-> Статус: готовы Caddy и вёрстка frontend на демо-данных. Backend — следующая
-> задача; `/api` пока отвечает 502.
-
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Открыть `http://localhost:8080`.
-Демо-покупатель: `customer@example.com` / `demo123` (появится в
-`backend/data/customers.json`).
+Открыть `http://localhost:8080`. API доступно через Caddy под `/api`:
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`;
+- `GET /api/catalog`;
+- `POST /api/cart/calculate`;
+- `GET /api/healthz`.
+
+Демо-покупатель: `customer@example.com` / `demo123`
+(`backend/data/customers.json`). Подробнее — `docs/guides/local-dev.md`.
+
+Фронтенд пока работает на демо-данных: подключение к API — следующий шаг.
 
 ## Тесты
 ```bash
 docker compose exec backend composer test
+docker compose exec backend composer stan
+docker compose exec backend composer cs-check
 docker compose exec frontend npm run test
 ```
 
@@ -45,7 +51,13 @@ docker compose exec frontend npm run test
 - Платежи — по юрлицам товаров, остаток округления — большему платежу.
 
 ## Что не успели и как бы сделали
-TBD — заполняется по ходу работы.
+- Фронтенд пока на демо-фикстуре: следующим шагом добавить API-клиент в
+  `frontend/app/shared/api`, заменить `features/cart/model/demo.ts` ответами
+  `GET /api/catalog` и `POST /api/cart/calculate`, включить вход и `me`.
+- Регистрация и восстановление пароля не нужны были по заданию; при
+  необходимости — отдельная фича `customer` и хранение пользователей.
+- Заказы не сохраняются: сервис только считает корзину. При необходимости —
+  новая фича `order` и БД вместо JSON.
 
 ## Сколько ушло времени
 TBD.
@@ -58,4 +70,4 @@ TBD — что делал ИИ, что правил вручную; выгруз
 - [Архитектура](docs/architecture.md)
 - [Правила корзины](docs/domain.md)
 - [Локальный запуск](docs/guides/local-dev.md)
-- API — `docs/api/openapi.yaml` (следующий шаг)
+- [Контракт API](docs/api/openapi.yaml)

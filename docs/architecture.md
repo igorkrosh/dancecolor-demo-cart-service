@@ -26,11 +26,12 @@
 1. Браузер → Caddy → Nuxt: страница корзины.
 2. Логин: `POST /api/auth/login` → backend проверяет пароль по `customers.json`,
    ставит httpOnly-cookie `cart_session`.
-3. Расчёт: `POST /api/cart/calculate` → backend достаёт покупателя из сессии,
+3. Каталог: `GET /api/catalog` → товары, категории, доставка, порог подарка.
+4. Расчёт: `POST /api/cart/calculate` → backend достаёт покупателя из сессии,
    валидирует корзину, читает каталог.
-4. `cart` (оркестратор) вызывает `pricing` (две модели скидок), `delivery`
+5. `cart` (оркестратор) вызывает `pricing` (две модели скидок), `delivery`
    (порог и экспресс), `payment` (разделение по юрлицам).
-5. Ответ: строки, скидки, доставка, подарок, итог, платежи.
+6. Ответ: строки, скидки, доставка, подарок, итог, платежи.
 
 ## Бэкенд: фичи и shared
 Feature-first (ADR-0003). Уровни:
@@ -54,8 +55,8 @@ SPA (ADR-0007), UI — shadcn-vue и Tailwind CSS 4 (ADR-0008). Слои:
 - `shared/` — UI-компоненты shadcn-vue (`shared/ui`), API-клиент,
   форматирование.
 
-Сейчас свёрстаны экраны на демо-данных; API-клиент, авторизация и расчёт —
-следующий шаг.
+Сейчас backend реализован; фронтенд свёрстан на демо-данных — API-клиент,
+авторизация и расчёт со стороны Nuxt следующий шаг.
 
 ## Аутентификация
 - Предзаданные покупатели в `backend/data/customers.json`, пароли — `password_hash`.
@@ -67,15 +68,19 @@ SPA (ADR-0007), UI — shadcn-vue и Tailwind CSS 4 (ADR-0008). Слои:
 
 ## Данные
 `backend/data/catalog.json`:
-- `products` — id, name, price (int), category_ids, legal_entity_id;
+- `registered_discount_percent` — скидка зарегистрированного покупателя;
+- `products` — id, name, description, price (int), category_ids, legal_entity_id;
 - `categories` — id, name, parent_id, hidden;
 - `promotions` — id, category_id, percent, starts_at, ends_at;
+- `promo_codes` — code, percent, starts_at, ends_at, min_amount;
 - `legal_entities` — id, name;
 - `delivery` — standard_price, express_price, free_from;
 - `gift` — threshold, product_id.
 
-`backend/data/customers.json` — id, email, name, password_hash.
-Точные данные — в задаче каталога. Обоснование JSON — ADR-0004.
+`backend/data/customers.json` — список покупателей: id, email, name,
+password_hash. Подарочный товар хранится в `products` с ценой 0 и не попадает
+в каталог на витрине. Точные данные — в файлах `backend/data/`.
+Обоснование JSON — ADR-0004.
 
 ## Деньги и время
 - Целые рубли (`int`), половина вверх.

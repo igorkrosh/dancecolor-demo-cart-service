@@ -1,0 +1,552 @@
+openapi: 3.0.3
+
+info:
+  title: Cart service API
+  version: 1.0.0
+  description: |
+    API сервиса корзины: вход покупателя, каталог и расчёт заказа.
+    Суммы — целые рубли. Время — Europe/Moscow. Скидки не складываются:
+    на строку действует максимум одна скидка, промокод — альтернатива
+    строчным скидкам.
+  contact:
+    name: Dancecolor cart service
+
+servers:
+  - url: http://localhost:8080
+    description: Локальное окружение через Caddy; префикс `/api` снимается прокси.
+
+tags:
+  - name: health
+    description: Живость сервиса
+  - name: auth
+    description: Покупатель и сессия
+  - name: catalog
+    description: Каталог и правила магазина
+  - name: cart
+    description: Расчёт корзины
+
+paths:
+  /api/healthz:
+    get:
+      tags: [health]
+      summary: Проверка живости
+      operationId: healthCheck
+      security: []
+      responses:
+        '200':
+          description: Сервис отвечает
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /api/catalog:
+    get:
+      tags: [catalog]
+      summary: Каталог, доставка и правила акций
+      operationId: getCatalog
+      security: []
+      description: |
+        Товары без подарочной позиции, видимые категории, параметры доставки
+        и порог подарка. Промокоды отдаются без дат: срок проверяет расчёт.
+      responses:
+        '200':
+          description: Каталог
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Вход по email и паролю
+      operationId: login
+      security: []
+      description: При успехе ставит httpOnly-cookie `cart_session`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Покупатель аутентифицирован
+          headers:
+            Set-Cookie:
+              description: Cookie сессии `cart_session`
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Неверный email или пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: unauthorized
+                  message: Неверный email или пароль
+
+  /api/auth/logout:
+    post:
+      tags: [auth]
+      summary: Выход
+      operationId: logout
+      security: []
+      description: Удаляет покупателя из сессии. Доступен и гостю.
+      responses:
+        '200':
+          description: Сессия очищена
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/auth/me:
+    get:
+      tags: [auth]
+      summary: Текущий покупатель
+      operationId: me
+      security:
+        - cartSession: []
+      responses:
+        '200':
+          description: Покупатель из сессии
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '401':
+          description: Сессии нет или покупатель не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: unauthorized
+                  message: Требуется вход
+
+  /api/cart/calculate:
+    post:
+      tags: [cart]
+      summary: Расчёт корзины
+      operationId: calculateCart
+      description: |
+        Гость считается без скидки 5%. Если покупатель аутентифицирован,
+        сервер берёт его из cookie-сессии; тело запроса покупателя не задаёт.
+        Промокод проверяется до сравнения сценариев: неизвестный, просроченный
+        или не достигший минимальной суммы — `422`.
+      security:
+        - cartSession: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculateRequest'
+            example:
+              items:
+                - product_id: p1
+                  quantity: 2
+                - product_id: p4
+                  quantity: 1
+              promo_code: SPORT10
+              delivery:
+                type: standard
+      responses:
+        '200':
+          description: Результат расчёта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculateResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '422':
+          description: |
+            Товар не найден (`unknown_product`), промокод не найден
+            (`promo_code_invalid`), просрочен (`promo_code_expired`) или сумма
+            меньше минимальной (`promo_code_min_amount`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: unknown_product
+                  message: Товар «p99» не найден
+                  details:
+                    product_id: p99
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    cartSession:
+      type: apiKey
+      in: cookie
+      name: cart_session
+
+  responses:
+    ValidationError:
+      description: Ошибка валидации запроса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: validation_error
+              message: Корзина пуста
+              details:
+                items: Добавьте хотя бы один товар
+
+    InternalError:
+      description: Внутренняя ошибка
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: internal_error
+              message: Внутренняя ошибка сервера
+
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: validation_error
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: customer@example.com
+        password:
+          type: string
+          format: password
+          example: demo123
+
+    Customer:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: string
+          example: c1
+        email:
+          type: string
+          format: email
+          example: customer@example.com
+        name:
+          type: string
+          example: Демо Покупатель
+
+    CustomerResponse:
+      type: object
+      required: [customer]
+      properties:
+        customer:
+          $ref: '#/components/schemas/Customer'
+
+    Product:
+      type: object
+      required: [id, name, description, price, category, category_ids, legal_entity_id]
+      properties:
+        id:
+          type: string
+          example: p1
+        name:
+          type: string
+          example: Протеин Whey 900 г
+        description:
+          type: string
+        price:
+          type: integer
+          minimum: 0
+          description: Цена в целых рублях
+        category:
+          type: string
+          nullable: true
+          description: Название первой категории
+          example: Протеин
+        category_ids:
+          type: array
+          items:
+            type: string
+        legal_entity_id:
+          type: string
+          example: sport
+
+    Category:
+      type: object
+      required: [id, name, parent_id]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parent_id:
+          type: string
+          nullable: true
+
+    DeliveryOption:
+      type: object
+      required: [type, price, free_from]
+      properties:
+        type:
+          type: string
+          enum: [standard, express]
+        price:
+          type: integer
+          minimum: 0
+          description: Стоимость в целых рублях
+        free_from:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Порог бесплатной доставки; null — бесплатной не бывает
+
+    PromoCodeInfo:
+      type: object
+      required: [code, percent, min_amount]
+      properties:
+        code:
+          type: string
+        percent:
+          type: integer
+          minimum: 1
+          maximum: 100
+        min_amount:
+          type: integer
+          minimum: 0
+          nullable: true
+
+    GiftInfo:
+      type: object
+      required: [threshold, product]
+      properties:
+        threshold:
+          type: integer
+          minimum: 0
+        product:
+          $ref: '#/components/schemas/Product'
+
+    Catalog:
+      type: object
+      required: [products, categories, promo_codes, delivery, gift]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+        promo_codes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromoCodeInfo'
+        delivery:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryOption'
+        gift:
+          $ref: '#/components/schemas/GiftInfo'
+
+    CalculateRequest:
+      type: object
+      required: [items, delivery]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [product_id, quantity]
+            properties:
+              product_id:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+        promo_code:
+          type: string
+          nullable: true
+          description: Пустая строка равнозначна отсутствию промокода
+        delivery:
+          type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [standard, express]
+
+    Discount:
+      type: object
+      required: [source, percent, label]
+      properties:
+        source:
+          type: string
+          enum: [registered, category, promo]
+        percent:
+          type: integer
+          minimum: 1
+          maximum: 100
+        label:
+          type: string
+          example: Акция «Питание» · 10%
+
+    CartLine:
+      type: object
+      required: [product, quantity, base, discount, discount_amount, total]
+      properties:
+        product:
+          $ref: '#/components/schemas/Product'
+        quantity:
+          type: integer
+          minimum: 1
+        base:
+          type: integer
+          minimum: 0
+          description: Цена товара × количество до скидки
+        discount:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Discount'
+        discount_amount:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+
+    PromoResult:
+      type: object
+      required: [code, applied]
+      properties:
+        code:
+          type: string
+        applied:
+          type: boolean
+        reason:
+          type: string
+          enum: [less_profitable]
+          description: Присутствует, если промокод валиден, но выгоднее скидки на строки
+
+    DeliveryResult:
+      type: object
+      required: [type, price, free]
+      properties:
+        type:
+          type: string
+          enum: [standard, express]
+        price:
+          type: integer
+          minimum: 0
+        free:
+          type: boolean
+
+    GiftResult:
+      type: object
+      required: [threshold, product]
+      properties:
+        threshold:
+          type: integer
+          minimum: 0
+        product:
+          $ref: '#/components/schemas/Product'
+
+    Payment:
+      type: object
+      required: [legal_entity_id, legal_entity_name, amount]
+      properties:
+        legal_entity_id:
+          type: string
+          example: sport
+        legal_entity_name:
+          type: string
+          example: ООО «СпортПит»
+        amount:
+          type: integer
+          minimum: 0
+
+    CalculateResponse:
+      type: object
+      required: [items, subtotal, discount_total, promo, delivery, gift, total, payments]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+        subtotal:
+          type: integer
+          minimum: 0
+          description: Сумма строк до скидок
+        discount_total:
+          type: integer
+          minimum: 0
+        promo:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PromoResult'
+        delivery:
+          $ref: '#/components/schemas/DeliveryResult'
+        gift:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/GiftResult'
+        total:
+          type: integer
+          minimum: 0
+          description: Товары после скидок плюс доставка
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+          description: Сумма платежей равна total

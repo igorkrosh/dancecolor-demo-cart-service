@@ -1,9 +1,5 @@
 # Локальный запуск
 
-> Статус: готовы Caddy и вёрстка frontend. Backend — следующая задача; пока
-> `/` открывается, а `/api` отвечает 502. Экраны корзины и входа работают на
-> демо-данных, без запросов к API.
-
 ## Требования
 - Docker и Docker Compose.
 
@@ -24,8 +20,47 @@ docker compose up --build
 curl http://localhost:8080/healthz
 curl http://localhost:8080/api/healthz
 ```
-Оба ответа — `{"status":"ok"}` (второй — после появления backend; до этого 502).
-Можно поднять только Caddy и frontend: `docker compose up --build frontend caddy`.
+Оба ответа — `{"status":"ok"}`: первый отдаёт Caddy, второй проксируется в backend.
+
+Можно поднять только API и прокси: `docker compose up --build backend caddy`.
+
+## Вход
+Демо-покупатель — `customer@example.com` / `demo123`
+(`backend/data/customers.json`).
+```bash
+curl -c cookies.txt -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"customer@example.com","password":"demo123"}'
+
+curl -b cookies.txt http://localhost:8080/api/auth/me
+curl -b cookies.txt -X POST http://localhost:8080/api/auth/logout
+```
+Сессия — httpOnly-cookie `cart_session`.
+
+## Каталог
+```bash
+curl http://localhost:8080/api/catalog
+```
+Товары, видимые категории, промокоды, варианты доставки и порог подарка.
+
+## Расчёт корзины
+```bash
+curl -b cookies.txt -X POST http://localhost:8080/api/cart/calculate \
+  -H 'Content-Type: application/json' \
+  -d '{"items":[{"product_id":"p1","quantity":2},{"product_id":"p4","quantity":1}],
+       "promo_code":"SPORT10",
+       "delivery":{"type":"standard"}}'
+```
+Без cookie запрос считается гостевым. Контракт и ошибки — `docs/api/openapi.yaml`.
+
+## Backend без Docker
+```bash
+cd backend
+composer install
+php -S 0.0.0.0:8080 -t public public/index.php
+```
+Caddy снимает префикс `/api`, поэтому напрямую к backend пути идут без него:
+`/healthz`, `/auth/login`, `/cart/calculate`, `/catalog`.
 
 ## Frontend без Docker
 ```bash
@@ -33,33 +68,23 @@ cd frontend
 npm install
 npm run dev
 ```
-Nuxt откроется на `http://localhost:3000`. Запросы к `/api` пока не используются.
-
-## Вход
-Демо-покупатель задаётся в `backend/data/customers.json`.
-Пример: `customer@example.com` / `demo123` (будет добавлен).
-```bash
-curl -c cookies.txt -X POST http://localhost:8080/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"customer@example.com","password":"demo123"}'
-```
-Сессия — httpOnly-cookie `cart_session`.
-
-## Расчёт корзины
-```bash
-curl -b cookies.txt -X POST http://localhost:8080/api/cart/calculate \
-  -H 'Content-Type: application/json' \
-  -d '{"items":[{"product_id":"p1","quantity":2}],"promo_code":"SPORT10","delivery":{"type":"standard"}}'
-```
+Nuxt откроется на `http://localhost:3000`. Пока экраны работают на демо-данных:
+API-клиент фронтенда — следующий шаг.
 
 ## Тесты
 ```bash
 docker compose exec backend composer test
 docker compose exec backend composer stan
+docker compose exec backend composer cs-check
 docker compose exec frontend npm run test
 ```
 
-## Порты
+## Переменные окружения
+- `APP_NAME` — префикс контейнеров, по умолчанию `dancecolor`.
 - `WEB_PORT` (8080) — Caddy, наружу.
-- `API_PORT` (8080) — backend внутри сети.
-- `FRONTEND_PORT` (3000) — Nuxt внутри сети.
+- `API_PORT` (8080) — backend внутри сети compose.
+- `FRONTEND_PORT` (3000) — Nuxt внутри сети compose.
+- `APP_ENV` (`prod`) — `dev` включает отладочный режим backend.
+- `SESSION_SECURE` (`false`) — ставить cookie сессии только по HTTPS.
+
+Значения по умолчанию — в `.env.example`.
