@@ -6,6 +6,14 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@nuxt/eslint', 'shadcn-nuxt'],
   css: ['~/assets/css/tailwind.css'],
+  nitro: {
+    devProxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

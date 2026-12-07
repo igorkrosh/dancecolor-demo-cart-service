@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Gift, Minus, Plus, Trash2 } from '@lucide/vue'
-import type { CartLine, DemoProduct } from '../model/types'
+import type { CartLine, Product } from '../model/types'
 import { formatRoubles } from '~/shared/lib/money'
 
 defineProps<{
   items: CartLine[]
-  gift: DemoProduct | null
+  gift: Product | null
+  loading: boolean
+}>()
+
+defineEmits<{
+  increment: [productId: string]
+  decrement: [productId: string]
+  remove: [productId: string]
 }>()
 </script>
 
@@ -20,7 +27,11 @@ defineProps<{
       </div>
     </CardHeader>
     <CardContent>
-      <ul class="divide-y">
+      <p v-if="items.length === 0" class="text-muted-foreground py-4 text-sm">
+        {{ loading ? 'Считаем корзину…' : 'Корзина пуста. Добавьте товар из каталога.' }}
+      </p>
+
+      <ul v-else class="divide-y">
         <li
           v-for="line in items"
           :key="line.product.id"
@@ -31,15 +42,15 @@ defineProps<{
               <p class="text-sm font-medium">
                 {{ line.product.name }}
               </p>
-              <Badge variant="outline">
+              <Badge v-if="line.product.category" variant="outline">
                 {{ line.product.category }}
               </Badge>
             </div>
             <p class="text-muted-foreground text-xs">
               {{ line.product.description }}
             </p>
-            <p v-if="line.discountAmount > 0" class="text-xs font-medium text-emerald-600">
-              {{ line.discountLabel }}: −{{ formatRoubles(line.discountAmount) }}
+            <p v-if="line.discount" class="text-xs font-medium text-emerald-600">
+              {{ line.discount.label }}: −{{ formatRoubles(line.discountAmount) }}
             </p>
           </div>
 
@@ -48,17 +59,27 @@ defineProps<{
               {{ formatRoubles(line.total) }}
             </p>
             <p
-              v-if="line.discountAmount > 0"
+              v-if="line.discount"
               class="text-muted-foreground text-xs line-through tabular-nums"
             >
-              {{ formatRoubles(line.product.price * line.quantity) }}
+              {{ formatRoubles(line.base) }}
             </p>
             <div class="flex items-center gap-1">
-              <Button variant="outline" size="icon-xs" aria-label="Уменьшить количество">
+              <Button
+                variant="outline"
+                size="icon-xs"
+                aria-label="Уменьшить количество"
+                @click="$emit('decrement', line.product.id)"
+              >
                 <Minus />
               </Button>
               <span class="w-6 text-center text-sm tabular-nums">{{ line.quantity }}</span>
-              <Button variant="outline" size="icon-xs" aria-label="Увеличить количество">
+              <Button
+                variant="outline"
+                size="icon-xs"
+                aria-label="Увеличить количество"
+                @click="$emit('increment', line.product.id)"
+              >
                 <Plus />
               </Button>
             </div>
@@ -69,6 +90,7 @@ defineProps<{
             size="icon-xs"
             class="text-muted-foreground self-start"
             aria-label="Удалить товар"
+            @click="$emit('remove', line.product.id)"
           >
             <Trash2 />
           </Button>

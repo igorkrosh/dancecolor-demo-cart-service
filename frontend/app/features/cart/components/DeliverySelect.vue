@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import type { DeliveryOption } from '../model/types'
+import type { DeliveryOption, DeliveryType } from '../model/types'
 import { formatRoubles } from '~/shared/lib/money'
 
 defineProps<{
   options: DeliveryOption[]
+  modelValue: DeliveryType
 }>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: DeliveryType]
+}>()
+
+function handleChange(value: unknown): void {
+  if (value === 'standard' || value === 'express') {
+    emit('update:modelValue', value)
+  }
+}
 </script>
 
 <template>
@@ -12,7 +23,11 @@ defineProps<{
     <legend class="text-sm font-medium">
       Доставка
     </legend>
-    <RadioGroup default-value="standard" class="gap-2">
+    <RadioGroup
+      :model-value="modelValue"
+      class="gap-2"
+      @update:model-value="handleChange"
+    >
       <div
         v-for="option in options"
         :key="option.type"

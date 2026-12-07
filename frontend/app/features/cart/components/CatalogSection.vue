@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { Plus } from '@lucide/vue'
-import type { DemoProduct } from '../model/types'
+import type { Product } from '../model/types'
 import { formatRoubles } from '~/shared/lib/money'
 
 defineProps<{
-  products: DemoProduct[]
+  products: Product[]
+  loading: boolean
+}>()
+
+const emit = defineEmits<{
+  add: [productId: string]
 }>()
 </script>
 
@@ -12,10 +17,17 @@ defineProps<{
   <Card>
     <CardHeader>
       <CardTitle>Каталог</CardTitle>
-      <CardDescription>Добавьте товары — корзина слева обновится.</CardDescription>
+      <CardDescription>Добавьте товары — корзина обновится автоматически.</CardDescription>
     </CardHeader>
     <CardContent>
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <p v-if="loading && products.length === 0" class="text-muted-foreground text-sm">
+        Загружаем каталог…
+      </p>
+      <p v-else-if="products.length === 0" class="text-muted-foreground text-sm">
+        Каталог пуст.
+      </p>
+
+      <div v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <Card
           v-for="product in products"
           :key="product.id"
@@ -23,7 +35,7 @@ defineProps<{
           class="justify-between"
         >
           <CardHeader class="gap-1.5">
-            <Badge variant="secondary" class="w-fit">
+            <Badge v-if="product.category" variant="secondary" class="w-fit">
               {{ product.category }}
             </Badge>
             <CardTitle class="text-sm leading-snug">
@@ -36,7 +48,7 @@ defineProps<{
               <p class="text-sm font-semibold">
                 {{ formatRoubles(product.price) }}
               </p>
-              <Button size="sm">
+              <Button size="sm" @click="emit('add', product.id)">
                 <Plus />
                 В корзину
               </Button>
