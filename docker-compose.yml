@@ -1,6 +1,20 @@
 name: ${APP_NAME:-dancecolor}
 
 services:
+  frontend:
+    container_name: ${APP_NAME:-dancecolor}-frontend
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      NITRO_PORT: ${FRONTEND_PORT:-3000}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:${FRONTEND_PORT:-3000}/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
   caddy:
     container_name: ${APP_NAME:-dancecolor}-caddy
     image: caddy:2.11.9-alpine
