@@ -22,9 +22,9 @@
 | Тесты бэкенда | `docker compose exec backend composer test` |
 | Статический анализ | `docker compose exec backend composer stan` |
 | Формат бэкенда | `docker compose exec backend composer cs-fix` |
-| Линтер фронтенда | `docker compose exec frontend npm run lint` |
-| Типы фронтенда | `docker compose exec frontend npm run typecheck` |
-| Тесты фронтенда | `docker compose exec frontend npm run test` |
+| Линтер фронтенда | `cd frontend && npm run lint` |
+| Типы фронтенда | `cd frontend && npm run typecheck` |
+| Тесты фронтенда | `cd frontend && npm run test` |
 
 ## Конвенции
 - Секреты — только из env; `.env` в `.gitignore`, `.env.example` в git.

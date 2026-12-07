@@ -31,14 +31,19 @@ docker compose up --build
 Демо-покупатель: `customer@example.com` / `demo123`
 (`backend/data/customers.json`). Подробнее — `docs/guides/local-dev.md`.
 
-Фронтенд пока работает на демо-данных: подключение к API — следующий шаг.
+Фронтенд подключён к API: каталог, корзина, вход и выход работают через
+`/api`. Корзина живёт в состоянии SPA и очищается при перезагрузке страницы.
 
 ## Тесты
 ```bash
 docker compose exec backend composer test
 docker compose exec backend composer stan
 docker compose exec backend composer cs-check
-docker compose exec frontend npm run test
+
+cd frontend
+npm run test
+npm run lint
+npm run typecheck
 ```
 
 ## Решения по неоднозначным правилам
@@ -51,13 +56,14 @@ docker compose exec frontend npm run test
 - Платежи — по юрлицам товаров, остаток округления — большему платежу.
 
 ## Что не успели и как бы сделали
-- Фронтенд пока на демо-фикстуре: следующим шагом добавить API-клиент в
-  `frontend/app/shared/api`, заменить `features/cart/model/demo.ts` ответами
-  `GET /api/catalog` и `POST /api/cart/calculate`, включить вход и `me`.
+- Корзина хранится в `useState` и очищается при перезагрузке страницы; при
+  необходимости добавили бы `localStorage` или сохранение корзины на backend.
 - Регистрация и восстановление пароля не нужны были по заданию; при
   необходимости — отдельная фича `customer` и хранение пользователей.
 - Заказы не сохраняются: сервис только считает корзину. При необходимости —
   новая фича `order` и БД вместо JSON.
+- E2E-тестов нет: бизнес-логика покрыта backend-тестами, на фронте — юнит-тесты
+  маппинга и состояния корзины.
 
 ## Сколько ушло времени
 TBD.

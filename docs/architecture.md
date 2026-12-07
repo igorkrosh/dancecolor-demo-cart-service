@@ -50,13 +50,15 @@ Feature-first (ADR-0003). Уровни:
 SPA (ADR-0007), UI — shadcn-vue и Tailwind CSS 4 (ADR-0008). Слои:
 `app/pages` → `app/layouts` → `app/features` → `app/shared`.
 - `pages/` — проводка: `index` (корзина), `login`.
-- `features/auth` — форма входа, `me`, выход.
-- `features/cart` — каталог, строки, промокод, доставка, результат.
-- `shared/` — UI-компоненты shadcn-vue (`shared/ui`), API-клиент,
+- `features/auth` — форма входа, `me`, выход, состояние покупателя.
+- `features/cart` — каталог, строки, промокод, доставка, результат, расчёт.
+- `shared/` — UI-компоненты shadcn-vue (`shared/ui`), API-клиент (`shared/api`),
   форматирование.
 
-Сейчас backend реализован; фронтенд свёрстан на демо-данных — API-клиент,
-авторизация и расчёт со стороны Nuxt следующий шаг.
+Данные фронтенда: DTO API в `features/*/api` (snake_case), view-модели в
+`features/*/model` (camelCase), маппинг — в `model/map.ts`. Состояние входа и
+корзины — Nuxt `useState`; в Docker запросы идут через Caddy, в `npm run dev` —
+через `nitro.devProxy` на `localhost:8080`.
 
 ## Аутентификация
 - Предзаданные покупатели в `backend/data/customers.json`, пароли — `password_hash`.

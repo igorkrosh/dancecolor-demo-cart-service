@@ -68,15 +68,20 @@ cd frontend
 npm install
 npm run dev
 ```
-Nuxt откроется на `http://localhost:3000`. Пока экраны работают на демо-данных:
-API-клиент фронтенда — следующий шаг.
+Nuxt откроется на `http://localhost:3000`. Запросы к `/api` проксируются на
+`http://localhost:8080` через `nitro.devProxy`, поэтому backend и Caddy должны
+быть запущены (`docker compose up -d backend caddy`).
 
 ## Тесты
 ```bash
 docker compose exec backend composer test
 docker compose exec backend composer stan
 docker compose exec backend composer cs-check
-docker compose exec frontend npm run test
+
+cd frontend
+npm run test
+npm run lint
+npm run typecheck
 ```
 
 ## Переменные окружения
